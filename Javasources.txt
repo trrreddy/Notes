@@ -1,0 +1,3 @@
+https://javaconceptoftheday.com/
+Streams:
+https://medium.com/@bhangalekunal2631996/java-stream-api-coding-interview-questions-and-answers-2a212505e1c6
