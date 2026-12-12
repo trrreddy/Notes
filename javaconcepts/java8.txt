@@ -1,0 +1,601 @@
+Okay! Java 8 ni first cover cheddam — motham concepts, interview perspective tho, casual Telugu (English script) lo. 5 years exp ki ela adutaro ala depth tho istanu.
+
+---
+
+# ☕ Java 8 Complete Guide (Interview Focus)
+
+Java 8 lo 4 major features unnayi — interview lo ee 4 nunchi ne 90% questions vastayi:
+
+1. **Lambda Expressions**
+2. **Functional Interfaces**
+3. **Stream API**
+4. **Optional**
+5. **Default & Static Methods** (interfaces lo)
+6. **Method References**
+7. **New Date/Time API**
+8. **Misc** (String.join, `forEach`, `removeIf`, etc.)
+
+Prathi okkati deep ga chuddam.
+
+---
+
+## 1️⃣ Lambda Expressions
+
+### What is it?
+Anonymous function — name ledu, return type ledu, access modifier ledu. Just **parameters + arrow + body**.
+
+```java
+// Before Java 8 (anonymous inner class)
+Runnable r = new Runnable() {
+    public void run() {
+        System.out.println("Hello");
+    }
+};
+
+// Java 8 Lambda
+Runnable r = () -> System.out.println("Hello");
+```
+
+### Syntax forms
+```java
+() -> expression                          // no params
+x -> x * 2                                // one param (no parentheses needed)
+(x, y) -> x + y                           // multiple params
+(int x, int y) -> x + y                   // explicit types
+(x, y) -> { return x + y; }               // block body with return
+```
+
+### Key rules (interview lo adutaru)
+- Lambda **only functional interface** ki assign cheyagalam (single abstract method unna interface)
+- Lambda lo **`this`** refers to **enclosing class**, not lambda itself (anonymous class lo `this` = anonymous class)
+- Lambda **local variables** ni access cheyagadam — effectively final ga undali
+- Lambda **not a separate class file** — invokedynamic use chestundi (anonymous class separate `.class` file create chestundi)
+
+### Interview trap question:
+> "Lambda lo `this` keyword em refer chestundi?"
+> **Answer:** Enclosing (outer) class instance ni refer chestundi. Anonymous inner class lo aithe anonymous class ni refer chestundi.
+
+---
+
+## 2️⃣ Functional Interfaces
+
+### What is it?
+**Exactly one abstract method** unna interface. `@FunctionalInterface` annotation tho mark cheyali (optional but best practice — compiler enforce chestundi).
+
+> Note: Default methods, static methods, `Object` class methods (`equals`, `hashCode`, `toString`) enni unna kuda functional interface avutundi — abstract method okkate undali.
+
+### Built-in Functional Interfaces (MUST memorize)
+
+| Interface | Method | Input | Output | Use |
+|-----------|--------|-------|--------|-----|
+| `Function<T,R>` | `R apply(T)` | 1 | 1 | Transform |
+| `BiFunction<T,U,R>` | `R apply(T,U)` | 2 | 1 | 2-arg transform |
+| `Predicate<T>` | `boolean test(T)` | 1 | boolean | Filter/condition |
+| `BiPredicate<T,U>` | `boolean test(T,U)` | 2 | boolean | 2-arg condition |
+| `Consumer<T>` | `void accept(T)` | 1 | void | Side effect (print, save) |
+| `BiConsumer<T,U>` | `void accept(T,U)` | 2 | void | 2-arg side effect |
+| `Supplier<T>` | `T get()` | 0 | 1 | Lazy produce |
+| `UnaryOperator<T>` | `T apply(T)` | 1 | same | Same type transform |
+| `BinaryOperator<T>` | `T apply(T,T)` | 2 | same | Reduce |
+
+### Primitive specializations (performance — boxing avoid)
+- `IntPredicate`, `LongPredicate`, `DoublePredicate`
+- `IntFunction<R>`, `IntUnaryOperator`, `IntBinaryOperator`
+- `IntConsumer`, `IntSupplier`
+- `ToIntFunction<T>`, `ToLongFunction<T>`, `ToDoubleFunction<T>`
+
+> **Interview point:** "Why primitive specializations?" → Autoboxing/unboxing overhead avoid cheyadaniki. `IntPredicate` use chesthe `int` direct ga vastundi, `Predicate<Integer>` lo boxing avutundi.
+
+### Chaining methods (default methods in functional interfaces)
+```java
+// Predicate chaining
+Predicate<String> p1 = s -> s.startsWith("A");
+Predicate<String> p2 = s -> s.length() > 3;
+p1.and(p2).test("Apple");   // true
+p1.or(p2).test("An");       // true
+p1.negate().test("Apple");  // false
+
+// Function chaining
+Function<Integer, Integer> f1 = x -> x + 1;
+Function<Integer, Integer> f2 = x -> x * 2;
+f1.andThen(f2).apply(3);    // (3+1)*2 = 8
+f1.compose(f2).apply(3);    // (3*2)+1 = 7
+
+// Consumer chaining
+c1.andThen(c2).accept(x);
+```
+
+> **`andThen` vs `compose`** — classic interview question! `f1.andThen(f2)` = f1 first, then f2. `f1.compose(f2)` = f2 first, then f1.
+
+### Custom functional interface
+```java
+@FunctionalInterface
+interface Calculator {
+    int calculate(int a, int b);
+}
+
+Calculator add = (a, b) -> a + b;
+```
+
+---
+
+## 3️⃣ Stream API ⭐ (Most Important)
+
+### What is a Stream?
+Data source nunchi elements sequence — **declarative processing** kosam. Stream **data ni store cheyadu** (collection kaadu), just pipeline of operations.
+
+### Stream vs Collection (favorite interview question)
+
+| Collection | Stream |
+|-----------|--------|
+| Data structure — data store chestundi | Data process chestundi, store cheyadu |
+| Eager — anni elements memory lo untayi | Lazy — terminal op varaku execute avvadu |
+| External iteration (`for` loop) | Internal iteration (Stream handles) |
+| Multiple times traverse cheyagalam | **Once only** — reuse cheyalev |
+| Finite | Can be infinite (`Stream.generate`, `iterate`) |
+
+### Stream pipeline structure
+```
+Source → Intermediate operations (lazy) → Terminal operation (triggers execution)
+```
+
+### Creating Streams
+```java
+// From collection
+list.stream();                    // sequential
+list.parallelStream();            // parallel
+
+// From array
+Arrays.stream(arr);
+
+// From values
+Stream.of("a", "b", "c");
+
+// Infinite streams
+Stream.iterate(0, n -> n + 2).limit(5);      // 0,2,4,6,8
+Stream.generate(Math::random).limit(5);
+
+// From file
+Files.lines(Paths.get("file.txt"));
+
+// Empty
+Stream.empty();
+
+// Primitive streams
+IntStream.range(1, 10);           // 1-9
+IntStream.rangeClosed(1, 10);     // 1-10
+```
+
+### Intermediate Operations (lazy — terminal varaku execute avvadu)
+
+| Operation | Purpose | Notes |
+|-----------|---------|-------|
+| `filter(Predicate)` | Condition-based filter | **Stateless** |
+| `map(Function)` | Transform | **Stateless** |
+| `flatMap(Function)` | Flatten nested | **Stateless** |
+| `distinct()` | Remove duplicates | **Stateful** (remembers seen) |
+| `sorted()` | Sort | **Stateful** (buffers all) |
+| `peek(Consumer)` | Debug/observe | **Stateless** — pitfall! |
+| `limit(n)` | Truncate | **Stateful** (short-circuit) |
+| `skip(n)` | Skip first n | **Stateful** |
+| `mapToInt/mapToLong` | Primitive stream | Boxing avoid |
+
+### Terminal Operations
+
+| Operation | Returns | Notes |
+|-----------|---------|-------|
+| `collect(Collector)` | Collection/anything | Most used |
+| `forEach(Consumer)` | void | Order not guaranteed (parallel lo) |
+| `forEachOrdered` | void | Order preserved |
+| `reduce` | Optional/T | Combine to single value |
+| `count()` | long | |
+| `anyMatch/allMatch/noneMatch` | boolean | Short-circuit |
+| `findFirst()` | Optional | Short-circuit |
+| `findAny()` | Optional | Non-deterministic (parallel) |
+| `min/max` | Optional | |
+| `toArray()` | array | |
+
+### ⭐ Stateless vs Stateful (senior interview question)
+
+> **Stateless:** Each element independent ga process cheyagalam — `filter`, `map`, `flatMap`, `peek`.
+> **Stateful:** Previous elements gurtu pettukovali — `distinct`, `sorted`, `limit`, `skip`. Ee operations **entire stream buffer** cheyali, parallel performance affect avutundi.
+
+### ⚠️ `peek()` Pitfall (classic trap!)
+`peek()` **terminal operation kaadu** — terminal op lekapote **execute avvadu**:
+```java
+// This does NOTHING (no terminal op)
+Stream.of(1, 2, 3).peek(System.out::println);
+
+// This works
+Stream.of(1, 2, 3).peek(System.out::println).collect(Collectors.toList());
+```
+And `peek` lo **side effects modify** cheyoddu — debugging kosam matrame. Count optimization valla peek skip avvachu (Java 9+ lo).
+
+### `map` vs `flatMap` (guaranteed question!)
+```java
+// map: 1-to-1
+List<String> words = List.of("hello", "world");
+words.stream().map(String::length).collect(...);  // [5, 5]
+
+// flatMap: 1-to-many, flatten
+List<List<Integer>> nested = List.of(List.of(1,2), List.of(3,4));
+nested.stream()
+      .flatMap(List::stream)
+      .collect(Collectors.toList());  // [1,2,3,4]
+```
+
+### `reduce` (powerful but tricky)
+```java
+// Sum
+int sum = IntStream.rangeClosed(1, 5).reduce(0, (a, b) -> a + b);  // 15
+
+// No identity → Optional
+Optional<Integer> sum2 = Stream.of(1,2,3).reduce((a, b) -> a + b);
+
+// With combiner (parallel)
+list.parallelStream().reduce(0, Integer::sum, Integer::sum);
+//                                       ^identity  ^accumulator  ^combiner
+```
+
+> **3-arg reduce:** `identity`, `accumulator`, `combiner`. Combiner only parallel streams lo use avutundi (partial results merge cheyadaniki).
+
+### Collectors (chala important)
+
+```java
+// toList / toSet / toMap
+Collectors.toList()
+Collectors.toSet()
+Collectors.toMap(keyMapper, valueMapper)                 // duplicates → exception!
+Collectors.toMap(k, v, (old, new) -> new)                // merge function
+Collectors.toMap(k, v, mergeFn, LinkedHashMap::new)      // supplier
+
+// Grouping
+Collectors.groupingBy(Employee::getDept)                 // Map<String, List<Employee>>
+Collectors.groupingBy(Employee::getDept, Collectors.counting())
+Collectors.groupingBy(Employee::getDept, Collectors.averagingDouble(Employee::getSalary))
+Collectors.groupingBy(Employee::getDept,
+                      Collectors.maxBy(Comparator.comparing(Employee::getSalary)))
+
+// Partitioning (predicate-based, always 2 keys)
+Collectors.partitioningBy(e -> e.getSalary() > 50000)    // Map<Boolean, List>
+
+// Joining
+Collectors.joining(", ")
+Collectors.joining(", ", "[", "]")                       // delimiter, prefix, suffix
+
+// Summarizing
+Collectors.summarizingInt(Employee::getSalary)           // IntSummaryStatistics
+Collectors.counting()
+Collectors.summingInt(...)
+Collectors.averagingInt(...)
+
+// Other
+Collectors.mapping(Employee::getName, Collectors.toList())
+Collectors.collectingAndThen(toList(), Collections::unmodifiableList)
+Collectors.reducing(...)
+```
+
+### ⭐ Real interview code questions (prepare these!)
+
+**1. Group employees by department, highest salary each:**
+```java
+Map<String, Optional<Employee>> top = employees.stream()
+    .collect(Collectors.groupingBy(
+        Employee::getDept,
+        Collectors.maxBy(Comparator.comparing(Employee::getSalary))
+    ));
+```
+
+**2. Second highest salary:**
+```java
+employees.stream()
+    .map(Employee::getSalary)
+    .distinct()
+    .sorted(Comparator.reverseOrder())
+    .skip(1)
+    .findFirst();
+```
+
+**3. Frequency of each character in string:**
+```java
+"hello".chars()
+    .mapToObj(c -> (char) c)
+    .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+```
+
+**4. Sort map by value:**
+```java
+map.entrySet().stream()
+   .sorted(Map.Entry.comparingByValue())
+   .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+            (e1, e2) -> e1, LinkedHashMap::new));
+```
+
+**5. Flatten list of lists:**
+```java
+listOfLists.stream().flatMap(List::stream).collect(Collectors.toList());
+```
+
+**6. Partition even/odd:**
+```java
+Collectors.partitioningBy(n -> n % 2 == 0);
+```
+
+**7. Find duplicate elements:**
+```java
+Set<Integer> seen = new HashSet<>();
+list.stream().filter(n -> !seen.add(n)).collect(Collectors.toSet());
+```
+
+### Parallel Streams (senior topic — careful!)
+```java
+list.parallelStream()...
+```
+**Common pitfalls (interview lo adutaru):**
+- **Order not guaranteed** — `forEach` lo order miss avvachu, `forEachOrdered` use chey
+- **Shared mutable state** — thread-safety issues, `reduce` lo identity careful
+- **Overhead** — small collections ki parallel slow avvachu (thread fork/join cost)
+- **I/O-bound tasks** ki parallel streams **use cheyoddu** — common ForkJoinPool share avutundi
+- **Deadlocks** — nested parallel streams
+
+> **Rule of thumb:** Large data + CPU-intensive + stateless operations = parallel stream OK. I/O, small data, stateful ops = sequential better.
+
+---
+
+## 4️⃣ Optional
+
+### Why?
+`NullPointerException` avoid cheyadaniki null ni explicit ga represent cheyadam. **Return type** ga use cheyali — method return "no value possible" ani signal.
+
+### Creating
+```java
+Optional<String> empty = Optional.empty();
+Optional<String> val = Optional.of("hello");          // null → NPE!
+Optional<String> nullable = Optional.ofNullable(getX());  // null OK
+```
+
+### Usage
+```java
+opt.isPresent();
+opt.isEmpty();                                        // Java 11+
+opt.get();                                            // ⚠️ avoid — use orElse
+opt.orElse("default");
+opt.orElseGet(() -> computeDefault());                // lazy
+opt.orElseThrow(() -> new RuntimeException("msg"));
+opt.orElseThrow();                                    // Java 10+
+opt.ifPresent(System.out::println);
+opt.ifPresentOrElse(v -> use(v), () -> fallback());   // Java 9+
+opt.map(String::toUpperCase).orElse("");
+opt.flatMap(...);                                     // nested Optional avoid
+opt.filter(s -> s.length() > 3);
+```
+
+### ⚠️ Anti-patterns (interview lo "what's wrong" adutaru)
+```java
+// ❌ BAD
+if (opt.isPresent()) { return opt.get(); }    // Just use orElse!
+
+// ❌ BAD — Optional as field/param
+class User { Optional<String> name; }         // Use plain field, nullable
+void method(Optional<String> x) { }           // Use overloads instead
+
+// ❌ BAD — Optional in collections
+List<Optional<String>> list;                  // Store only present values
+
+// ❌ BAD — get() without check
+opt.get();                                    // NPE risk
+
+// ✅ GOOD
+return opt.orElse("default");
+opt.ifPresent(this::process);
+```
+
+> **Key rule:** Optional is **return type** only. Fields, method params, collections lo vadoddu. Serializable kaadu.
+
+---
+
+## 5️⃣ Default & Static Methods in Interfaces
+
+### Default methods
+Interface lo method body tho — existing implementations break avvakunda new methods add cheyadaniki (backward compatibility).
+
+```java
+interface Vehicle {
+    void start();
+
+    default void honk() {
+        System.out.println("Beep!");
+    }
+
+    static Vehicle create() {          // static method — interface lo
+        return () -> System.out.println("starting");
+    }
+}
+```
+
+### Rules (diamond problem!)
+```java
+interface A { default void hello() { System.out.println("A"); } }
+interface B { default void hello() { System.out.println("B"); } }
+
+class C implements A, B {
+    // ❌ Compile error — must override!
+    @Override
+    public void hello() {
+        A.super.hello();   // specific interface call
+    }
+}
+```
+
+> **Interview:** "Class implements 2 interfaces with same default method — em avutundi?" → **Compile error**, class lo override cheyali, `InterfaceName.super.method()` tho specific ni call cheyali.
+
+### Default methods in `Object`?
+> **Trick question:** Interface lo `equals()`, `hashCode()`, `toString()` default ga define cheyagala?
+> **Answer:** **No!** Object class methods ni default methods ga declare cheyalev (compiler error). Enduku ante avi already Object nunchi vastayi.
+
+### Static methods
+- Interface ki belong, class ki kaadu
+- Override cheyalev
+- `InterfaceName.method()` tho call cheyali
+- Utility methods kosam (e.g., `Comparator.comparing()`, `Stream.of()`)
+
+---
+
+## 6️⃣ Method References
+
+Lambda ni shorten cheyadam — `ClassName::methodName`.
+
+### 4 types
+```java
+// 1. Static method reference
+Function<Integer, String> f = String::valueOf;           // x -> String.valueOf(x)
+
+// 2. Instance method of particular object
+Consumer<String> c = System.out::println;                // x -> System.out.println(x)
+
+// 3. Instance method of arbitrary object
+Function<String, Integer> f2 = String::length;           // s -> s.length()
+
+// 4. Constructor reference
+Supplier<ArrayList<String>> s = ArrayList::new;          // () -> new ArrayList<>()
+Function<String, Integer> f3 = Integer::new;             // s -> new Integer(s)
+```
+
+### Lambda vs Method Reference
+```java
+x -> System.out.println(x)   →   System.out::println
+s -> s.toUpperCase()         →   String::toUpperCase
+(a, b) -> a.compareTo(b)     →   String::compareTo
+```
+> Method reference **only when lambda is just forwarding** — extra logic unte lambda use chey.
+
+---
+
+## 7️⃣ New Date/Time API (`java.time`)
+
+Old `Date`/`Calendar` problems (mutable, not thread-safe, confusing) → Java 8 lo fix.
+
+### Key classes
+
+| Class | Purpose | Example |
+|-------|---------|---------|
+| `LocalDate` | Date only | `LocalDate.of(2025, 1, 15)` |
+| `LocalTime` | Time only | `LocalTime.of(10, 30)` |
+| `LocalDateTime` | Date + time | `LocalDateTime.now()` |
+| `ZonedDateTime` | Timezone + date-time | `ZonedDateTime.now(ZoneId.of("Asia/Kolkata"))` |
+| `Instant` | Epoch timestamp (UTC) | `Instant.now()` |
+| `Duration` | Time-based (seconds) | `Duration.between(t1, t2)` |
+| `Period` | Date-based (years/months/days) | `Period.between(d1, d2)` |
+| `DateTimeFormatter` | Format/parse (thread-safe!) | `DateTimeFormatter.ofPattern("dd-MM-yyyy")` |
+
+### Common operations
+```java
+LocalDate today = LocalDate.now();
+LocalDate nextWeek = today.plusWeeks(1);
+LocalDate dob = LocalDate.of(1995, 5, 20);
+int age = Period.between(dob, today).getYears();
+
+// Format
+String formatted = today.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+// Parse
+LocalDate parsed = LocalDate.parse("2025-01-15");
+
+// Immutable — every op returns NEW object
+```
+
+### Interview points
+- **Thread-safe & immutable** — biggest advantage over `Date`/`Calendar`
+- `Duration` vs `Period`: Duration = time-based (hours/sec), Period = date-based (years/months)
+- `Instant` = machine-readable timestamp (UTC), `LocalDateTime` = human-readable (no timezone)
+- DST issues → `ZonedDateTime` use cheyali
+
+---
+
+## 8️⃣ Misc Java 8 Features
+
+### `String.join`
+```java
+String.join(", ", "a", "b", "c");   // "a, b, c"
+```
+
+### `Collection.forEach` & `removeIf`
+```java
+list.forEach(System.out::println);
+list.removeIf(s -> s.isEmpty());       // clean removal
+```
+
+### `Map` new methods (Java 8)
+```java
+map.getOrDefault(key, defaultVal);
+map.putIfAbsent(key, val);
+map.computeIfAbsent(key, k -> new ArrayList<>());    // ⭐ very common
+map.computeIfPresent(key, (k, v) -> v + 1);
+map.merge(key, val, (old, new) -> old + new);        // ⭐ counters
+map.forEach((k, v) -> ...);
+```
+
+### `Comparator` new methods
+```java
+list.sort(Comparator.comparing(Employee::getName));
+list.sort(Comparator.comparing(Employee::getName).reversed());
+list.sort(Comparator.comparing(Employee::getDept)
+                    .thenComparing(Employee::getSalary));
+Comparator.nullsFirst(...); Comparator.nullsLast(...);
+```
+
+### `Arrays`/`Collections` utilities
+```java
+Arrays.asList(...); Arrays.stream(arr);
+Arrays.parallelSort(arr);                      // parallel sorting
+Collections.sort(list, comparator);
+```
+
+---
+
+## 🎯 Rapid Revision — Top 20 Java 8 Interview Questions
+
+1. Lambda vs anonymous inner class — `this` difference?
+2. Functional interface ante enti? `@FunctionalInterface` enduku?
+3. `Function` vs `Supplier` vs `Consumer` vs `Predicate`?
+4. `andThen` vs `compose` difference?
+5. Stream vs Collection?
+6. Intermediate vs terminal operations?
+7. Stateless vs stateful operations? (parallel performance)
+8. `map` vs `flatMap`?
+9. `peek()` execute avvadu enduku sometimes?
+10. `reduce` 3-arg version — combiner enti?
+11. `Collectors.toMap` duplicate keys → exception, ela fix?
+12. `groupingBy` vs `partitioningBy`?
+13. Parallel stream pitfalls? (shared state, ordering, I/O)
+14. `findFirst` vs `findAny`?
+15. Optional best practices — enduku return type matrame?
+16. Default method diamond problem — ela resolve?
+17. Interface lo `equals()` default cheyagala? (No!)
+18. Method reference 4 types?
+19. `Duration` vs `Period`?
+20. `computeIfAbsent` use case? (map of lists cache)
+
+---
+
+## 📝 Practice Code Checklist (hands-on cheyali)
+
+Ee problems ni **without IDE** (paper/editor) lo rayadam practice chey — interview lo code rayamani adutaru:
+
+- [ ] List of integers → even numbers filter → square → sum
+- [ ] List of strings → length > 3 → uppercase → sorted → list
+- [ ] Group employees by dept → count, average salary
+- [ ] Highest paid employee per department
+- [ ] Second highest salary (distinct)
+- [ ] Frequency of words in a sentence
+- [ ] Flatten `List<List<Integer>>`
+- [ ] Convert `List<Employee>` → `Map<id, name>`
+- [ ] Partition numbers into even/odd
+- [ ] Sort map by value
+- [ ] Find duplicates in list
+- [ ] Join strings with delimiter
+- [ ] Custom functional interface + lambda + method reference combo
+
+---
+
+Ee Java 8 guide complete. Ippudu **Spring Boot core** ki vellamantara? Ya inke Java 8 lo edaina specific topic (e.g., only Stream API deep) mundu cover cheddama? Cheppu, ala continue cheddam. 🚀
