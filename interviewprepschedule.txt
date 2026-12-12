@@ -1,0 +1,162 @@
+Sure! 2 days lo prepare avvali ante realistic ga plan cheddam. Total ~16-18 hours prepare time teesukundam (2 days × 8-9 hrs). SQL, Kafka, Batch kuda add chestanu. Concepts-wise, priority-wise pettanu.
+
+---
+
+## 📅 Day 1 — Java + Spring + SQL (9 hours)
+
+### 🕐 Hour 1-2: Java Core (2 hrs)
+**Priority: HIGH**
+
+| Time | Topic | Depth |
+|------|-------|-------|
+| 0:00-0:30 | OOP + `equals()`/`hashCode()` contract + immutability | Concept + 1 example |
+| 0:30-1:00 | `HashMap` internals (hashing, collision, red-black tree) | Diagram tho |
+| 1:00-1:30 | `ConcurrentHashMap` + `volatile` vs `synchronized` | Thread safety |
+| 1:30-2:00 | Stream API (intermediate/terminal, `peek` pitfall) + `Optional` | Java 8 focus |
+
+**Quick revision:** JVM memory (heap/stack/metaspace) + OOM troubleshooting approach — 15 min read.
+
+---
+
+### 🕐 Hour 3-5: Spring Boot Core (3 hrs)
+**Priority: VERY HIGH — interview lo ekkuva questions ikkade**
+
+| Time | Topic | Depth |
+|------|-------|-------|
+| 3:00-3:45 | Bean lifecycle full chain + `BeanPostProcessor` | Complete flow |
+| 3:45-4:15 | Circular dependency — 3-level cache + Spring Boot 2.6+ behavior | Why 3 levels |
+| 4:15-4:45 | Auto-configuration — `@SpringBootApplication`, `@ConditionalOnClass` | Custom starter idea |
+| 4:45-5:15 | AOP — JDK vs CGLIB proxy + self-invocation problem | Proxy generation point |
+| 5:15-5:45 | `@Transactional` — propagation + **failure scenarios** (must!) | 4 failure cases |
+| 5:45-6:00 | Break | |
+
+---
+
+### 🕐 Hour 6-7.5: Spring Data JPA + Security (1.5 hrs)
+**Priority: HIGH**
+
+| Time | Topic | Depth |
+|------|-------|-------|
+| 6:00-6:30 | N+1 problem + EntityGraph/fetch join solution | Real example ready |
+| 6:30-7:00 | Lazy vs Eager + first/second-level cache | Concepts |
+| 7:00-7:30 | JWT flow + Spring Security filter chain | Flow diagram |
+
+---
+
+### 🕐 Hour 7.5-9: SQL (1.5 hrs)
+**Priority: HIGH — practical questions vastayi**
+
+| Time | Topic | Depth |
+|------|-------|-------|
+| 7:30-8:00 | Indexing — leftmost prefix, index invalidation scenarios | `EXPLAIN` usage |
+| 8:00-8:30 | Joins (INNER/LEFT/RIGHT/FULL) + subqueries | Write queries |
+| 8:30-9:00 | **Classic problems** — 2nd highest salary, duplicate removal, row-to-column, top N per group | Handwritten practice |
+
+**Must-practice SQL queries (10 min each):**
+```sql
+-- 2nd highest salary
+-- Duplicate records delete (keep one)
+-- Department-wise top salary
+-- Row to column (PIVOT)
+-- Employees earning more than dept average
+```
+
+---
+
+## 📅 Day 2 — Kafka + Batch + Git + Microservices + Mock (9 hours)
+
+### 🕐 Hour 1-2: Kafka (2 hrs)
+**Priority: HIGH — 5 yrs exp ki pakka adutaru**
+
+| Time | Topic | Depth |
+|------|-------|-------|
+| 0:00-0:30 | Architecture — broker, topic, partition, offset, replication | Diagram |
+| 0:30-1:00 | Producer — acks (0/1/all), retries, idempotence | Config trade-offs |
+| 1:00-1:30 | Consumer — consumer group, rebalancing, offset commit (auto vs manual) | Key concept |
+| 1:30-2:00 | **Exactly-once semantics** + ordering guarantee + when NOT to use Kafka | Senior-level |
+
+**Quick points:**
+- Partition count ela decide cheyali
+- Consumer lag — ela monitor cheyali
+- Dead letter queue (DLQ) pattern
+
+---
+
+### 🕐 Hour 3-4: Spring Batch (2 hrs)
+**Priority: MEDIUM-HIGH**
+
+| Time | Topic | Depth |
+|------|-------|-------|
+| 2:00-2:30 | Job → Step → ItemReader/Processor/Writer | Architecture |
+| 2:30-3:00 | Chunk-oriented processing + commit interval | How it works |
+| 3:00-3:30 | Job parameters, `JobRepository`, `JobLauncher` | Config |
+| 3:30-4:00 | Restart/retry, skip logic, listeners, partitioning (senior topic) | Real scenario |
+
+**Common question:** "Batch job fail aithe ela restart cheyali?" → Job parameters + `JobRepository` + restartable steps.
+
+---
+
+### 🕐 Hour 5-6: Git (1 hr) + Microservices (1 hr)
+
+**Git (5:00-6:00):**
+| Topic | Focus |
+|-------|-------|
+| `merge` vs `rebase` | When to use which |
+| `reset` (soft/mixed/hard) vs `revert` | Difference clear |
+| `cherry-pick`, `stash pop` vs `apply` | Commands |
+| `reflog` (lost commits recover) | Life-saver scenario |
+| `rebase -i` (squash) | Clean history |
+| Merge conflict resolution | Markers explain |
+
+**Microservices (6:00-7:00):**
+| Topic | Focus |
+|-------|-------|
+| Service discovery (Eureka/Nacos) | Registration flow |
+| API Gateway | Routing, filters, rate limiting |
+| Feign client | Declarative calls |
+| Circuit breaker (Resilience4j) | Degradation, rate limiting |
+| Distributed transactions | Saga vs TCC vs local message table |
+| Distributed tracing | Micrometer + Zipkin |
+
+---
+
+### 🕐 Hour 7-8: Mock Interview + Weak Areas (1 hr)
+- Prathi major topic ki **2-min answer** practice chey (mirror mundu or record chesi)
+- Weak ga anipinchina 3 topics pick chesi deep dive
+- **Real project examples** ready chesko:
+  - Circular dependency → refactor chesi solve chesam
+  - N+1 → EntityGraph tho 100+ queries → 1 ki reduce chesam
+  - Kafka → order events exactly-once process chesam
+  - Batch → nightly settlement job, restart logic implement chesam
+
+---
+
+### 🕐 Hour 8-9: Rapid Revision (1 hr)
+Anni topics ni **flashcard style** lo revise chey:
+- Java: 10 key points
+- Spring: 15 key points (bean lifecycle, circular dep, transactional failures, N+1)
+- SQL: 5 query patterns
+- Kafka: acks, consumer group, exactly-once
+- Batch: chunk model, restart
+- Git: reset vs revert, rebase vs merge
+
+---
+
+## 🎯 Priority Matrix (time takkuva unte)
+
+| Priority | Topics |
+|----------|--------|
+| 🔴 **MUST** (skip cheyoddu) | Bean lifecycle, Circular dependency, `@Transactional` failures, N+1, HashMap internals, Kafka consumer group + exactly-once, SQL indexing + classic queries, merge vs rebase, reset vs revert |
+| 🟡 **SHOULD** | AOP proxy, auto-configuration, JWT flow, Batch chunk model, circuit breaker, Saga pattern |
+| 🟢 **NICE** | Custom starter, Testcontainers, `git bisect`, Batch partitioning |
+
+---
+
+## ⏱️ Time Management Tips
+1. **Concept first, code later** — 2 days lo deep coding kanna concepts + examples better
+2. **Prathi topic ki 1 real example** ready ga pettuko (interview lo credibility vastundi)
+3. **Diagrams** draw chesi practice chey — bean lifecycle, JWT flow, Kafka architecture (whiteboard lo explain cheyadaniki)
+4. **Night 30 min** — next day topics glance chey
+5. **Social media/distractions** — 2 days lo strict ga avoid chey
+
+All the best! 2 days lo focused ga ithe definitely cover cheyagalav. 💪
