@@ -1,0 +1,209 @@
+Java Topics (5 yrs exp ki important)
+Core Fundamentals:
+
+OOP concepts — Inheritance, Polymorphism, Abstraction, Encapsulation (real project examples tho cheppu)
+
+String, StringBuilder, StringBuffer — differences, immutability
+
+equals() vs hashCode() contract — interview lo pakka adutaru
+
+Immutable classes — ela create cheyali, why use
+
+Collections:
+
+HashMap internals — hashing, collision, red-black tree conversion (Java 8)
+
+ConcurrentHashMap — thread safety ela work avutundo
+
+ArrayList vs LinkedList — when to use
+
+TreeMap, LinkedHashMap — ordering differences
+
+Concurrency:
+
+synchronized, volatile — difference, visibility vs atomicity
+
+ExecutorService, ThreadPool — core pool size, queue, rejection policy
+
+CompletableFuture — async chaining (microservices lo chala use)
+
+Deadlock — ela detect cheyali, avoid ela cheyali
+
+Atomic classes (AtomicInteger etc.)
+
+Java 8+ Features:
+
+Stream API — intermediate vs terminal ops, peek pitfall, parallel streams when NOT to use
+
+Optional — correct usage, anti-patterns
+
+Functional interfaces — Function, Predicate, Supplier, Consumer
+
+Default & static methods in interfaces
+
+JVM & Memory:
+
+Heap vs Stack vs Metaspace
+
+Garbage collection — G1 basics
+
+OOM / memory leak — ela troubleshoot cheyali (MAT, jstack, jmap)
+
+Class loading — parent delegation model
+
+Exception Handling:
+
+Checked vs unchecked
+
+Custom exceptions — when to create
+
+try-with-resources
+
+🌱 Spring / Spring Boot Topics
+Spring Core:
+
+IoC container, Dependency Injection types (constructor vs field vs setter — constructor best enduku)
+
+Bean lifecycle — full chain (instantiation → BeanPostProcessor → init → destroy)
+
+@Component vs @Service vs @Repository vs @Controller
+
+Circular dependency — 3-level cache, Spring Boot 2.6+ default behavior
+
+Auto-configuration:
+
+@SpringBootApplication — ee annotation lo em untundo (3 annotations combo)
+
+@EnableAutoConfiguration — ela load avutundo
+
+@ConditionalOnClass, @ConditionalOnMissingBean — conditional annotations
+
+Custom starter ela create cheyali (senior level question)
+
+AOP:
+
+Proxy mechanism — JDK dynamic vs CGLIB
+
+@Aspect, @Around, @Before, @After
+
+Self-invocation problem — AOP fail enduku avutundo
+
+Transactions:
+
+@Transactional — propagation types (REQUIRED, REQUIRES_NEW, NESTED)
+
+Failure scenarios — non-public method, self-invocation, swallowed exception, wrong exception type
+
+Isolation levels — dirty read, phantom read
+
+Spring Data JPA / Hibernate:
+
+N+1 query problem — solution (EntityGraph, fetch join)
+
+Lazy vs Eager loading
+
+First-level vs second-level cache
+
+@Query — JPQL vs native
+
+Spring Security:
+
+JWT flow — filter chain ela work avutundo
+
+Authentication vs Authorization
+
+CSRF, CORS basics
+
+Spring Boot Advanced:
+
+Profiles — application-dev.yml, application-prod.yml
+
+Actuator — health checks, metrics
+
+Exception handling — @ControllerAdvice, @ExceptionHandler
+
+Validation — @Valid, custom validators
+
+Async — @Async, @EnableAsync (thread pool config)
+
+Microservices (Spring Cloud):
+
+Service discovery — Eureka/Nacos
+
+API Gateway — routing, filters, rate limiting
+
+Feign client — declarative REST calls
+
+Circuit breaker — Resilience4j / Sentinel
+
+Config server
+
+Distributed tracing — Micrometer + Zipkin
+
+Testing:
+
+@SpringBootTest vs @WebMvcTest vs @DataJpaTest
+
+Mockito — @Mock, @InjectMocks, when().thenReturn()
+
+Testcontainers (bonus, senior level)
+
+🔀 Git Topics (5 yrs exp ki)
+Basics (confirm cheskovali):
+
+git init, clone, add, commit, push, pull
+
+git status, git log, git diff
+
+Branching:
+
+git branch, checkout, switch
+
+git merge vs git rebase — difference, when to use which
+
+Merge conflicts — ela resolve cheyali
+
+Feature branch workflow, GitFlow
+
+Undo / Fix:
+
+git reset — soft vs mixed vs hard (difference clear ga cheppu)
+
+git revert vs reset — difference (revert safe enduku)
+
+git stash — stash pop vs stash apply
+
+git commit --amend — last commit modify
+
+Advanced:
+
+git cherry-pick — specific commit ni vere branch ki teesukuravadam
+
+git rebase -i — squash commits (interactive rebase)
+
+git reflog — "lost" commits recover cheyadam (life saver!)
+
+git bisect — bug e commit lo vachindo find cheyadam
+
+Tags — git tag, release management
+
+Collaboration:
+
+Pull Request / Merge Request workflow
+
+Code review process
+
+git fetch vs git pull difference
+
+Remote branches — git remote -v, tracking branches
+
+Fork vs branch workflow
+
+Conflict Resolution:
+
+Merge conflict ela vastundo, <<<<<<<, =======, >>>>>>> markers artham
+
+git mergetool usage
+
+.gitignore — em ignore cheyali (target/, .idea/, *.log)
+
